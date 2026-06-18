@@ -1,0 +1,84 @@
+html<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Faktury od Kwoty do Ręki</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 480px; margin: 40px auto; padding: 25px; border: 1px solid #e0e0e0; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); background-color: #fcfcfc; }
+        h2 { text-align: center; color: #222; margin-bottom: 25px; font-size: 22px; }
+        .form-group { margin-bottom: 18px; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; color: #444; font-size: 15px; }
+        input, select { width: 100%; padding: 12px; border: 2px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 16px; transition: border-color 0.2s; background-color: white; }
+        input { font-size: 18px; font-weight: bold; }
+        input:focus, select:focus { border-color: #007bff; outline: none; }
+        .result { margin-top: 25px; padding: 20px; background: #f4f7f6; border-left: 6px solid #28a745; border-radius: 6px; }
+        .result p { margin: 8px 0; font-size: 16px; color: #555; display: flex; justify-content: space-between; }
+        .highlight { font-weight: bold; color: #111; font-size: 18px; }
+        .final-brutto { font-weight: bold; color: #28a745; font-size: 20px; }
+        hr { border: 0; border-top: 1px solid #ddd; margin: 12px 0; }
+        .info-badge { font-weight: bold; color: #28a745; }
+    </style>
+</head>
+<body>
+
+    <h2>Kalkulator Faktury "Do Ręki"</h2>
+    
+    <div class="form-group">
+        <label for="doreki">Wpisz kwotę, którą chcesz dostać DO RĘKI (na czysto):</label>
+        <input type="number" id="doreki" value="7150" step="50" oninput="oblicz()">
+    </div>
+
+    <div class="form-group">
+        <label for="ryczalt">Stawka podatku ryczałtowego:</label>
+        <select id="ryczalt" onchange="oblicz()">
+            <option value="0.055" selected>5.5% (usługi budowlane / montaż)</option>
+            <option value="0.085">8.5% (usługi ogólne / rzemiosło)</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="vat">Stawka podatku VAT:</label>
+        <select id="vat" onchange="oblicz()">
+            <option value="0.23" selected>23% (firmy / standardowa)</option>
+            <option value="0.08">8% (domy prywatne / mieszkaniówka)</option>
+        </select>
+    </div>
+
+    <div class="result">
+        <p class="highlight"><span>Faktura NETTO:</span> <span><span id="netto">0.00</span> zł</span></p>
+        <p><span>Podatek ryczałtowy (<span id="badge-ryczalt">5.5</span>%):</span> <span>- <span id="podatek">0.00</span> zł</span></p>
+        <p><span>Podatek VAT (<span id="badge-vat">23</span>%):</span> <span>+ <span id="vat-kwota">0.00</span> zł</span></p>
+        <hr>
+        <p class="final-brutto"><span>Faktura BRUTTO:</span> <span><span id="brutto">0.00</span> zł</span></p>
+    </div>
+
+    <script>
+        function oblicz() {
+            let doReki = parseFloat(document.getElementById('doreki').value);
+            let stawkaRyczalt = parseFloat(document.getElementById('ryczalt').value);
+            let stawkaVat = parseFloat(document.getElementById('vat').value);
+
+            if (isNaN(doReki) || doReki < 0) doReki = 0;
+            
+            // Dynamiczne podmienianie etykiet procentowych w podsumowaniu
+            document.getElementById('badge-ryczalt').innerText = (stawkaRyczalt * 100).toFixed(1);
+            document.getElementById('badge-vat').innerText = (stawkaVat * 100);
+
+            // Obliczenia matematyczne
+            let netto = doReki / (1 - stawkaRyczalt);
+            let ryczalt = netto * stawkaRyczalt;
+            let vatKwota = netto * stawkaVat;
+            let brutto = netto * (1 + stawkaVat);
+            
+            // Formatowanie wyświetlania liczb do formatu PL (z przecinkami)
+            document.getElementById('netto').innerText = netto.toLocaleString('pl-PL', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('podatek').innerText = ryczalt.toLocaleString('pl-PL', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('vat-kwota').innerText = vatKwota.toLocaleString('pl-PL', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('brutto').innerText = brutto.toLocaleString('pl-PL', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        }
+        window.onload = oblicz;
+    </script>
+
+</body>
+</html>
